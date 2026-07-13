@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paper-pilot.local/schemas/integration/v1/daily.schema.json",
+  "title": "Paper Pilot Daily Integration Snapshot V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "date", "recommendations", "stats"],
+  "properties": {
+    "meta": {"$ref": "#/$defs/meta"},
+    "date": {"type": "string", "format": "date"},
+    "recommendations": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/recommendation"}
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recommendationCount", "availableCount", "summarizedCount", "skippedCount"],
+      "properties": {
+        "recommendationCount": {"type": "integer", "minimum": 0},
+        "availableCount": {"type": "integer", "minimum": 0},
+        "summarizedCount": {"type": "integer", "minimum": 0},
+        "skippedCount": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "providerId", "providerVersion", "revision", "generatedAt", "contentHash"],
+      "properties": {
+        "schemaVersion": {"const": 1},
+        "providerId": {"const": "paper_pilot"},
+        "providerVersion": {"type": "string", "minLength": 1},
+        "revision": {"$ref": "#/$defs/hash"},
+        "generatedAt": {"type": "string", "format": "date-time"},
+        "contentHash": {"$ref": "#/$defs/hash"}
+      }
+    },
+    "readingState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selected", "summarized", "skipped", "feedbackAdded", "updatedAt"],
+      "properties": {
+        "selected": {"type": "boolean"},
+        "summarized": {"type": "boolean"},
+        "skipped": {"type": "boolean"},
+        "feedbackAdded": {"type": "boolean"},
+        "updatedAt": {
+          "oneOf": [
+            {"type": "string", "format": "date-time"},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "arxivId", "date"],
+      "properties": {
+        "providerId": {"const": "paper_pilot"},
+        "arxivId": {"type": "string", "minLength": 1},
+        "date": {"type": "string", "format": "date"}
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arxivId",
+        "title",
+        "authors",
+        "rank",
+        "recommendationLevel",
+        "reason",
+        "preferenceRationale",
+        "arxivUrl",
+        "pdfUrl",
+        "readingState",
+        "sourceRef"
+      ],
+      "properties": {
+        "arxivId": {"type": "string", "minLength": 1},
+        "title": {"type": "string"},
+        "authors": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "rank": {"type": "integer", "minimum": 1},
+        "recommendationLevel": {"type": "string", "minLength": 1},
+        "reason": {"type": "string"},
+        "preferenceRationale": {
+          "oneOf": [
+            {"type": "string"},
+            {"type": "null"}
+          ]
+        },
+        "arxivUrl": {"type": "string", "format": "uri"},
+        "pdfUrl": {"type": "string", "format": "uri"},
+        "readingState": {"$ref": "#/$defs/readingState"},
+        "sourceRef": {"$ref": "#/$defs/sourceRef"}
+      }
+    }
+  }
+}

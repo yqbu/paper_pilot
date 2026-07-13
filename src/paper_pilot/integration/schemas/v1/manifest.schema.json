@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paper-pilot.local/schemas/integration/v1/manifest.schema.json",
+  "title": "Paper Pilot Integration Manifest V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "providerId",
+    "providerVersion",
+    "schemaVersion",
+    "instanceId",
+    "revision",
+    "generatedAt",
+    "contentHash",
+    "latestDailyDate",
+    "latestWeeklyPeriod",
+    "capabilities",
+    "dailySnapshotPattern",
+    "weeklySnapshotPattern"
+  ],
+  "properties": {
+    "providerId": {"const": "paper_pilot"},
+    "providerVersion": {"type": "string", "minLength": 1},
+    "schemaVersion": {"const": 1},
+    "instanceId": {"type": "string", "format": "uuid"},
+    "revision": {"$ref": "#/$defs/hash"},
+    "generatedAt": {"type": "string", "format": "date-time"},
+    "contentHash": {"$ref": "#/$defs/hash"},
+    "latestDailyDate": {
+      "oneOf": [
+        {"type": "string", "format": "date"},
+        {"type": "null"}
+      ]
+    },
+    "latestWeeklyPeriod": {
+      "oneOf": [
+        {"type": "string", "pattern": "^[0-9]{4}-W[0-9]{2}$"},
+        {"type": "null"}
+      ]
+    },
+    "capabilities": {
+      "const": [
+        "daily-recommendations",
+        "weekly-opportunities",
+        "stable-paper-identity",
+        "file-snapshot",
+        "conditional-content-hash"
+      ]
+    },
+    "dailySnapshotPattern": {"const": "v1/daily/{date}.json"},
+    "weeklySnapshotPattern": {"const": "v1/weekly/{period}.json"}
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

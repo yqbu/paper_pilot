@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Protocol
+from typing import Callable, Protocol
 
 import httpx
 import typer
@@ -14,6 +14,9 @@ import yaml
 from paper_pilot.config import AppConfig, load_config
 from paper_pilot.email_sources.imap_source import ImapEmailSource, LoadedEmail
 from paper_pilot.email_sources.manual_source import ManualEmailSource
+from paper_pilot.integration.errors import IntegrationError
+from paper_pilot.integration.exporter import IntegrationExporter
+from paper_pilot.integration.lifecycle import refresh_integration_safely
 from paper_pilot.llm_client import LLMClient
 from paper_pilot.memory.feedback import FeedbackStore
 from paper_pilot.memory.preference import PreferenceMemory
@@ -161,8 +164,10 @@ def recommend(
     cfg = load_config(config)
     try:
         output = _recommend_for_date(cfg, date)
-    except ValueError as exc:
+        sync_reading_state_from_recommendations(cfg, date)
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
         _fail(str(exc), "推荐生成失败")
+    refresh_integration_safely(cfg.storage.data_dir, date, "recommend")
     typer.echo(f"推荐已生成: {output}")
     typer.echo(f"结构化 JSON: {output.with_suffix('.json')}")
 
@@ -175,6 +180,26 @@ def status(
     cfg = load_config(config)
     for line in reading_status_lines(cfg, date):
         typer.echo(line)
+
+
+@app.command("export-integration")
+def export_integration(
+    config: Path = typer.Option(Path("config.yaml"), "--config", help="配置文件路径."),
+    date: str | None = typer.Option(None, "--date", help="重建指定日期及对应 ISO Week."),
+    week: str | None = typer.Option(None, "--week", help="重建指定 ISO Week."),
+) -> None:
+    if (date is None) == (week is None):
+        _fail("--date 和 --week 必须且只能提供一个.", "Integration 导出失败")
+    try:
+        exporter = IntegrationExporter(load_config(config).storage.data_dir)
+        result = exporter.export_date(date) if date is not None else exporter.export_week(week or "")
+    except (IntegrationError, OSError, ValueError, yaml.YAMLError) as exc:
+        _fail(str(exc), "Integration 导出失败")
+    if result.daily_path is not None:
+        typer.echo(f"Integration Daily Snapshot: {result.daily_path}")
+    if result.weekly_path is not None:
+        typer.echo(f"Integration Weekly Snapshot: {result.weekly_path}")
+    typer.echo(f"Integration Manifest: {result.manifest_path}")
 
 
 @app.command()
@@ -323,6 +348,7 @@ def review(
     else:
         selected_ids = prompt_review_selection(items)
     if not selected_ids:
+        refresh_integration_safely(cfg.storage.data_dir, date, "review-no-selection")
         typer.echo("未选择论文, review 结束.")
         return
 
@@ -334,6 +360,7 @@ def review(
     state_store.mark_summarized(date, result.succeeded + result.skipped)
 
     if select is not None:
+        refresh_integration_safely(cfg.storage.data_dir, date, "review")
         if result.failed:
             raise typer.Exit(1)
         return
@@ -347,6 +374,7 @@ def review(
     if feedback_ids:
         state_store.mark_feedback_added(date, feedback_ids)
 
+    refresh_integration_safely(cfg.storage.data_dir, date, "review")
     if result.failed:
         raise typer.Exit(1)
 
@@ -658,6 +686,7 @@ def run_daily_steps(
             sync_reading_state_from_recommendations(cfg, date)
             report_path = generate_daily_report(cfg, date)
             typer.echo(f"每日报告已生成: {report_path}")
+    refresh_integration_safely(cfg.storage.data_dir, date, "daily")
     typer.echo(f"Next semi-automatic review: paper-pilot review --date {date} --select high --yes")
     typer.echo("每日准备完成.")
 

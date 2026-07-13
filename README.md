@@ -10,6 +10,7 @@
 - [Vector DB Evaluation](docs/VECTOR_DB_EVALUATION.md)
 - [Automation Scheduling](docs/AUTOMATION_SCHEDULING.md)
 - [Desktop App Plan](docs/DESKTOP_APP_PLAN.md)
+- [Integration Snapshot](docs/INTEGRATION_SNAPSHOT.md)
 
 Paper Pilot 是一个本地命令行论文助手, 用于读取 arXiv 邮件订阅, 根据本地阅读偏好推荐论文, 并对选中的论文下载 PDF 后生成深度总结.
 
