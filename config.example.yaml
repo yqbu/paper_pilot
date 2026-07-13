@@ -1,0 +1,42 @@
+llm:
+  base_url: "https://api.example.com/v1"
+  model: "default-chat-model"
+  reasoning_effort: "medium"
+  thinking: false
+
+llm_tasks:
+  recommend:
+    model: "fast-recommend-model"
+    reasoning_effort: "low"
+    thinking: false
+  summarize:
+    model: "deep-summary-model"
+    reasoning_effort: "high"
+    thinking: true
+  ask:
+    model: "grounded-qa-model"
+    reasoning_effort: "high"
+    thinking: true
+  feedback:
+    model: "fast-feedback-model"
+    reasoning_effort: "low"
+    thinking: false
+
+email:
+  imap_host: "imap.example.com"
+  imap_port: 993
+  username: "reader@example.com"
+  mailbox: "arxiv"
+  arxiv_sender_hint: "arxiv"
+
+storage:
+  data_dir: "data"
+  memory_dir: "memory"
+
+features:
+  web_search: false
+
+automation:
+  date_strategy: "required"
+  default_date:
+  daily_steps: "recommend,status,index,report"

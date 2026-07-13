@@ -1,0 +1,55 @@
+# 本地密钥和机器专属配置
+.env
+.env.*
+!.env.example
+/config.yaml
+
+# Python 运行与测试产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.pytest_tmp/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.mypy_cache/
+.pyre/
+.pytype/
+.ruff_cache/
+.tox/
+.nox/
+.hypothesis/
+/build/
+/dist/
+
+# Paper Pilot 本地数据
+/data/
+/memory/
+/smoke/
+
+# CodeGraph 本地索引
+/.codegraph/
+
+# Vue, Vite 与 Tauri 构建产物
+/desktop/node_modules/
+/desktop/dist/
+/desktop/.vite/
+/desktop/src-tauri/target/
+/desktop/src-tauri/gen/schemas/
+
+# 可视化辅助会话产物
+/.superpowers/brainstorm/
+
+# 编辑器和系统临时文件
+/.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+docs/superpowers/
